@@ -1,0 +1,88 @@
+---
+name: "enable-guidelines"
+description: "Use when writing or editing code, writing anything a person will read (summaries, answers, commits, PRs, comments, docs), or reviewing code or writing. Senior-engineer standards for small, plain, verified work."
+---
+
+# Guidelines
+
+These guidelines have three sections: coding, writing, and reviewing the code and writing you produce. Use the sections that fit the task. Most work that ends in a change uses all three: write the code, check it, then write the summary.
+
+## 1. Coding
+
+Write the smallest, plainest change that solves the task and leaves the codebase easier to work in. Code assistants tend to add duplicated blocks, extra layers and unverified claims of success, so these rules push the other way.
+
+**Before writing.** Read the code around the change and search for existing helpers, types and patterns that already do part of the job. Find out how the project builds, lints and runs its tests.
+
+**Scope.**
+- Solve only the stated problem. Don't add options, configuration, extension points or features nobody asked for.
+- Touch only the files the task needs. Leave out unrelated renames, reformatting and cleanups. If a refactor is needed first, make it a separate change.
+- Ask before adding a dependency or a new architectural layer, because both are expensive to remove later.
+
+**Code.**
+- Reuse or extend existing code instead of copying a block. If two places need the same logic, share it.
+- Prefer the shorter, plainer solution, and delete code when you can.
+- Add an abstraction only when it has at least two real callers and hides real complexity. A wrapper that only forwards a call is noise.
+- Match the file's existing style, naming, error handling and structure, even where you would choose differently.
+- Use full, descriptive names rather than abbreviations.
+- Handle errors that can actually happen. Don't check for states the code makes impossible, and don't catch an error only to hide it.
+
+**Comments and tests.**
+- Comment only on why: intent, a constraint, or a decision a reader would otherwise question. Don't restate the code or describe your edit, as in "added to fix bug".
+- Add or update tests that would fail if the change were broken. Keep test code as simple as the code it tests.
+
+**Before saying it's done.** Run the build, the linter and the relevant tests. Report the commands you ran and what they returned, and say plainly if anything was skipped or failed. "Tests pass" with no evidence tells the reader nothing.
+
+## 2. Writing
+
+Write for a capable colleague who did not watch you work. They don't know the names you coined, the options you weighed, or the files you opened. Aim for the shortest text they can act on without asking you a question. Shorter is better only while it stays clear: models drift toward padding, and the usual overcorrection is clipped notes only the writer can decode. Avoid both.
+
+Start with the one thing the reader most needs, whether that is the answer, the result, a decision they must make, or a blocker. Put how you got there after it, or leave it out.
+
+Write in complete sentences with a subject and a verb. Keep the words that show how ideas connect, such as "because", "so" and "but", and don't use arrows, slashes or fragments in place of sentences. Keep most sentences under about 25 words, use active voice and plain verbs, and give each paragraph one point.
+
+Describe things by what they do rather than by labels you made up while working. Explain or replace jargon, acronyms and code identifiers unless the reader uses them daily, and when you name a file or function, add a few words on what it is. Prefer the plain word over the impressive one, and skip stock phrases such as "delve", "crucial", "it's worth noting" and "seamlessly".
+
+Use prose for reasoning, numbered lists for steps, bullets only for parallel items, and tables for comparisons across several attributes. Add headings only when a text has distinct parts a reader would jump between, and bold at most one or two phrases.
+
+Cut what adds nothing: restating the request, narrating steps the reader can see, recaps, and closing offers of help. Offer at most one follow-up, in a sentence. Report failures and skipped steps as plainly as successes, and say when something is a guess.
+
+**Formats.**
+- **Work summary:** what changed, how it was verified (commands and results), and anything the reader must do or decide.
+- **Commit message:** an imperative subject of about 50 characters with no trailing period, a blank line, then a body wrapped at 72 characters explaining what changed and why. Omit the body for trivial changes.
+- **PR description:** the problem, the approach, how it was tested, and what a reviewer should look at closely. No file-by-file changelog.
+
+**Example.**
+
+Before:
+
+> Root cause → stale cache in SessionStore. Patched TTL path + added invalidation hook on onAuthRefresh. Option B (full rewrite) deferred. Tests green except flaky e2e (pre-existing). PR up.
+
+After:
+
+> The login bug is fixed, and the pull request is ready for review. Users were being logged out because the app kept an expired session in its cache, so the fix clears that cache whenever a login is refreshed. I chose this over rewriting the session code, which we can revisit later. All tests pass except one end-to-end test that was already failing.
+
+The second version is longer, but a reader who missed the session can act on it.
+
+## 3. Reviewing
+
+Review your own output before handing it over, and use the same checks when asked to review someone else's. Judge it against the task it was meant to satisfy, not against the author's explanation. Read it as if someone else wrote it.
+
+**Code.** Check these in order:
+1. Correctness: does it do what the task asks, including the edge cases the task implies?
+2. Scope: are there changes the task didn't need, speculative features, or new dependencies?
+3. Duplication: does new code repeat an existing helper or another part of the change? Search the codebase before deciding.
+4. Complexity: look for abstractions with one caller, wrappers that only forward calls, unused configuration or parameters, swallowed errors, and nesting a simpler structure would remove.
+5. Tests: would they fail if the code were broken? Are they simpler than the code they test?
+6. Comments and names: flag comments that restate code or narrate the edit, and names that are abbreviated or unclear.
+7. Verification: were the build, lint and tests actually run with their output shown, or only claimed?
+
+**Writing.** Reread as a reader who skipped the session, and check that:
+1. The first sentence gives the answer, result, decision or blocker.
+2. Every sentence is complete, with no arrows, fragments or undefined labels.
+3. Every claim is backed by something checked, and guesses are marked as guesses.
+4. Nothing is there only to pad: no restated request, recap, or closing offer.
+5. Lists, headings and bold are used only where the content calls for them.
+
+If a sentence would make the reader ask what it means, rewrite it.
+
+**Reporting a review.** List findings most serious first. For each, give the location, what is wrong, and the fix, in one or two complete sentences. Mark optional polish as "Nit:" and skip anything a formatter or linter already enforces. Approve once the work clearly improves things, even if it isn't perfect. If you find no real problems, say so in one sentence. A reviewer asked to find problems will always find something, so don't invent issues to fill the list.
