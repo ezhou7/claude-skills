@@ -16,7 +16,14 @@ Write the smallest, plainest change that solves the task and leaves the codebase
 **Scope.**
 - Solve only the stated problem. Don't add options, configuration, extension points or features nobody asked for.
 - Touch only the files the task needs. Leave out unrelated renames, reformatting and cleanups. If a refactor is needed first, make it a separate change.
-- Ask before adding a dependency or a new architectural layer, because both are expensive to remove later.
+- Ask before adding a new architectural layer, because it is expensive to remove later.
+
+**Dependencies.**
+- Look first in the standard library, then in dependencies the project already has.
+- Write it yourself when it is small and well understood. Use a maintained library for cryptography, auth, parsing, dates and time zones, and protocols, because those are easy to get subtly wrong.
+- Ask before adding a dependency, and say why the existing options fall short.
+- Never install a package name or pin a version from memory. Confirm the package exists on the registry, and let the package manager choose a current version with no known vulnerabilities.
+- Prefer packages that are widely used, released in the last year, and light on transitive dependencies.
 
 **Code.**
 - Reuse or extend existing code instead of copying a block. If two places need the same logic, share it.
@@ -69,7 +76,7 @@ Review your own output before handing it over, and use the same checks when aske
 
 **Code.** Check these in order:
 1. Correctness: does it do what the task asks, including the edge cases the task implies?
-2. Scope: are there changes the task didn't need, speculative features, or new dependencies?
+2. Scope: are there changes the task didn't need, speculative features, or new dependencies? Check that any new package exists, is needed, and is pinned to a version with no known vulnerabilities.
 3. Duplication: does new code repeat an existing helper or another part of the change? Search the codebase before deciding.
 4. Complexity: look for abstractions with one caller, wrappers that only forward calls, unused configuration or parameters, swallowed errors, and nesting a simpler structure would remove.
 5. Tests: would they fail if the code were broken? Are they simpler than the code they test?
