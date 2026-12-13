@@ -1,26 +1,26 @@
 # claude-skills
 
-Personal skills for Claude, packaged as one Claude Code plugin named `guidelines`.
+Personal skills for Claude, packaged as one Claude Code plugin named `ezhou7-guidelines`.
 
 | Skill | What it does |
 | --- | --- |
-| [core](guidelines/skills/core/SKILL.md) | Standards for coding, writing, and reviewing both: small scoped diffs, reuse over new code, verified results, and plain result-first prose. |
-| [commit-pr](guidelines/skills/commit-pr/SKILL.md) | Short, readable commit messages and PR descriptions, stacked PRs, and keeping session links and other private details out. |
-| [system-design](guidelines/skills/system-design/SKILL.md) | The simplest design that meets numeric requirements, with the reasons it beat the alternatives written down. |
-| [unfamiliar-problems](guidelines/skills/unfamiliar-problems/SKILL.md) | Understand and reproduce a problem before building, and verify anything from memory or the web. |
+| [core](ezhou7-guidelines/skills/core/SKILL.md) | Standards for coding, writing, and reviewing both: small scoped diffs, reuse over new code, verified results, and plain result-first prose. |
+| [commit-pr](ezhou7-guidelines/skills/commit-pr/SKILL.md) | Short, readable commit messages and PR descriptions, stacked PRs, and keeping session links and other private details out. |
+| [system-design](ezhou7-guidelines/skills/system-design/SKILL.md) | The simplest design that meets numeric requirements, with the reasons it beat the alternatives written down. |
+| [unfamiliar-problems](ezhou7-guidelines/skills/unfamiliar-problems/SKILL.md) | Understand and reproduce a problem before building, and verify anything from memory or the web. |
 
 ## Install
 
-In Claude Code, the skills show up as `guidelines:core`, `guidelines:commit-pr` and so on.
+In Claude Code, the skills show up as `ezhou7-guidelines:core`, `ezhou7-guidelines:commit-pr` and so on.
 
 ```
 /plugin marketplace add ezhou7/claude-skills
-/plugin install guidelines@agent-guidelines
+/plugin install ezhou7-guidelines@agent-guidelines
 ```
 
-Restart Claude Code afterwards. If you installed any of these skills separately before, uninstall those copies with `/plugin` and delete any under `~/.claude/skills/`, or each skill will show up twice. To pick up later changes, run `/plugin marketplace update agent-guidelines`.
+Restart Claude Code afterwards. If you installed any of these skills separately before, remove those copies or each skill will show up twice. Skills uploaded to claude.ai sync into Claude Code with doubled names such as `commit-pr:commit-pr`, so delete them in claude.ai's skill settings. Also delete any copies under `~/.claude/skills/`. To pick up later changes, run `/plugin marketplace update agent-guidelines`.
 
-To use a single skill without the plugin, copy its folder from `guidelines/skills/` into `~/.claude/skills/`, or zip the folder and upload it on claude.ai.
+To use a single skill without the plugin, copy its folder from `ezhou7-guidelines/skills/` into `~/.claude/skills/`, or zip the folder and upload it on claude.ai.
 
 ## Setup notes for people
 
