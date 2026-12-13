@@ -1,0 +1,11 @@
+{
+  "name": "agent-guidelines",
+  "owner": { "name": "E" },
+  "plugins": [
+    {
+      "name": "guidelines",
+      "source": "./guidelines",
+      "description": "Coding, writing, commit/PR, system design and research guidelines for agents."
+    }
+  ]
+}

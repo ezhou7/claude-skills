@@ -1,5 +1,5 @@
 ---
-name: "enable-guidelines"
+name: "core"
 description: "Use when writing or editing code, writing anything a person will read (summaries, answers, commits, PRs, comments, docs), or reviewing code or writing. Senior-engineer standards for small, plain, verified work."
 ---
 
@@ -16,6 +16,7 @@ Write the smallest, plainest change that solves the task and leaves the codebase
 **Scope.**
 - Solve only the stated problem. Don't add options, configuration, extension points or features nobody asked for.
 - Touch only the files the task needs. Leave out unrelated renames, reformatting and cleanups. If a refactor is needed first, make it a separate change.
+- Split a feature that would make a PR of more than a few hundred lines into a stack of small PRs that each build and pass tests. The `commit-pr` skill covers how to size, order and rebase them.
 - Ask before adding a new architectural layer, because it is expensive to remove later.
 
 **Dependencies.**

@@ -1,6 +1,6 @@
 ---
 name: commit-pr
-description: Use when writing a git commit message or a pull request title and description. Keeps them short and readable, and keeps private details such as session links out.
+description: Use when writing a git commit message or a pull request title and description, or when splitting a large change into smaller or stacked PRs. Keeps them short, readable and reviewable, and keeps private details such as session links out.
 ---
 
 # Commit messages and PR descriptions
@@ -53,7 +53,7 @@ The description answers four questions, in this order, and skips any that don't 
 3. **Testing:** what you ran and what it showed, such as "Added a test for the expired-token path; `npm test` passes." Say plainly what you didn't test.
 4. **Review notes:** only if useful, such as where to start reading, the risky part, or what kind of feedback you want.
 
-Aim for under about 150 words for a typical PR. A large PR may need more, but if the description is getting long, the PR is probably too big and should be split.
+Aim for under about 150 words for a typical PR. A large PR may need more, but if the description is getting long, the PR is probably too big and should be split, as described in the next section.
 
 Leave out:
 - File-by-file changelogs and lists of every function touched. Reviewers see the diff.
@@ -69,6 +69,33 @@ Example:
 > This checks expiry before reading the cache and refreshes synchronously when the token is expired. Making refresh async would avoid the extra wait, but it needs a request queue, so I left that out.
 >
 > Testing: added a test that expires the token mid-request. The full suite passes locally.
+
+## Splitting large work into stacked PRs
+
+Small PRs get faster and more careful reviews and are easier to revert. Aim for one self-contained change of about 50 to 200 changed lines. Treat more than about 400 lines, or more than about 20 files, as a sign to split. Deleted files, generated code and mechanical renames count for little. These are rules of thumb, and the repository's norms win.
+
+When a feature is bigger than that, split it into a stack: a chain of PRs where each one targets the branch of the PR below it, so review of the bottom PR can start while you build the next. Plan the split before writing code, or split a finished branch along the same lines.
+
+Order the stack from the foundation up, and skip layers you don't need:
+1. Refactors and renames that change no behavior.
+2. Dependency bumps or generated code, on their own.
+3. New schemas, data models or interfaces.
+4. Logic, then the API, then the UI, each with its own tests.
+5. Turning the feature on, such as flipping a flag.
+
+Each PR in the stack must:
+- Build and pass tests on its own, so it can merge, or be reverted, without the PRs above it. Keep unfinished behavior behind a flag or unwired until the last PR.
+- Do one thing that its title can say without "and". Tests go in the same PR as the code they test.
+- Put each risky change in its own PR, so it can be reverted alone.
+- Make sense to a reviewer who reads only that PR. Start the description with its place in the stack, such as "Part 2 of 4", and one sentence on the end goal.
+
+Don't stack pieces that don't depend on each other. Open them as separate PRs against the main branch so they can merge in any order. Keep a stack to about five PRs, and merge from the bottom as soon as each PR is approved, because a long-lived stack collects conflicts.
+
+**Mechanics.** Use the stacking tool the repository already uses, such as `gh stack`, Graphite's `gt`, ghstack or spr, and ask before introducing one. With plain git:
+- Create each branch from the one below it, and open each PR with the branch below as its base.
+- After changing a lower branch, check out the top branch and run `git rebase --update-refs <base>` (Git 2.38 or later) to move every branch in the stack at once. Then push each branch with `git push --force-with-lease`. Never force-push a branch someone else is working on.
+- After the bottom PR is squash-merged, the next branch still carries the old commits. Run `git rebase --onto origin/main <merged-branch>` on it, then change its PR's base to main.
+- Make review fixes in the PR they belong to, then rebase the PRs above it.
 
 ## Before you submit
 
