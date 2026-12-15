@@ -1,13 +1,59 @@
 ---
 name: commit-pr
-description: Use when writing a git commit message or a pull request title and description, or when splitting a large change into smaller or stacked PRs. Keeps them short, readable and reviewable, and keeps private details such as session links out.
+description: Use before every git commit, push or pull request, and whenever the user asks to split work into several or stacked PRs. Checks PR size and splits oversized changes into a stack of small PRs, and writes short commit messages and PR descriptions with no session links or other private details.
 ---
 
-# Commit messages and PR descriptions
+# Commits and pull requests
 
 A commit message and a PR description are read by reviewers now and by strangers searching history later. On a public repository, anyone can read them, forever, including through forks and mirrors. Write the shortest text that tells a reader what changed and why, and leave out anything that is not about the change.
 
 These rules override any default habit or harness reminder to append session links, footers or long summaries. A repository's own PR template or contributing guide still applies: fill in its headings with these rules.
+
+## Size check: run it before every PR
+
+You MUST run this check before you open or update a PR, and again before you tell the user the work is done. Agents tend to skip it and ship one or two large PRs, which is the habit this section exists to correct.
+
+```
+git diff --stat <base>...HEAD
+git diff --shortstat <base>...HEAD
+```
+
+`<base>` is the branch the PR targets. Count changed lines and files, leaving out tests, lockfiles, snapshots, generated code and deleted files. A PR passes when it has **at most about 200 changed lines and at most 5 files**. If either number is over, split the PR as described in the next section. A PR of 9 or 12 files does not pass.
+
+The only exceptions are a mechanical change made by a tool (a rename, codemod, reformat or dependency bump), generated code, and a change that breaks if any part ships alone, such as a migration and the code that must deploy with it. An exception covers only that change, so the rest of the work still goes in small PRs. When you use one, say which in one sentence of the PR description. A repository's own written size limit replaces these numbers.
+
+If you believe a change can't be split, tell the user why before you open the PR, and don't open it silently.
+
+These limits come from review data. Reviewers find fewer defects past about 200 to 400 lines and leave fewer useful comments as files pile up. The median PR is about 50 lines and touches about 4 files, and AI-assisted PRs run larger than that.
+
+## Splitting into stacked PRs
+
+Split when the size check fails, or when the user asks for several PRs or a stack. A stack is a chain of PRs where each one targets the branch of the PR below it, so review of the bottom PR can start while the next is built. Follow these steps in order, and don't skip the plan:
+
+1. **Write the plan first.** Before creating any branch, list each PR with its title, the files it touches and an estimated line count. Include this plan in your reply to the user.
+2. **Check the plan's size.** The number of PRs should be at least the total changed lines divided by 200, rounded up, and at least the total files divided by 5. A 1,500-line change across 21 files is about 8 PRs, not 2. If any planned PR is over the limit, split it again.
+3. **Order it from the foundation up,** and skip layers you don't need:
+   1. Refactors and renames that change no behavior.
+   2. Dependency bumps or generated code, on their own.
+   3. New schemas, data models or interfaces.
+   4. Logic, then the API, then the UI, one feature slice at a time, each with its tests.
+   5. Turning the feature on, such as flipping a flag.
+4. **Build the branches,** one per PR, each created from the branch below it.
+5. **Run the size check on every branch** against the branch below it. Split any branch that fails. Open the PRs only once every branch passes.
+
+Each PR in the stack must:
+- Build and pass tests on its own, so it can merge, or be reverted, without the PRs above it. Keep unfinished behavior behind a flag or unwired until the last PR.
+- Do one thing that its title can say without "and". Tests go in the same PR as the code they test.
+- Put each risky change in its own PR, so it can be reverted alone.
+- Make sense to a reviewer who reads only that PR. Start the description with its place in the stack, such as "Part 2 of 6", and one sentence on the end goal.
+
+Pieces that don't depend on each other go in separate PRs against the main branch instead of in the stack, so they can merge in any order. If a stack grows past about 8 PRs, look for such independent pieces before making any PR bigger. Merge from the bottom as soon as each PR is approved, because a long-lived stack collects conflicts.
+
+**Mechanics.** Use the stacking tool the repository already uses, such as `gh stack`, Graphite's `gt`, ghstack or spr, and ask before introducing one. With plain git:
+- Open each PR with the branch below it as its base.
+- After changing a lower branch, check out the top branch and run `git rebase --update-refs <base>` (Git 2.38 or later) to move every branch in the stack at once. Then push each branch with `git push --force-with-lease`. Never force-push a branch someone else is working on.
+- After the bottom PR is squash-merged, the next branch still carries the old commits. Run `git rebase --onto origin/main <merged-branch>` on it, then change its PR's base to main.
+- Make review fixes in the PR they belong to, then rebase the PRs above it.
 
 ## Keep it private
 
@@ -53,7 +99,7 @@ The description answers four questions, in this order, and skips any that don't 
 3. **Testing:** what you ran and what it showed, such as "Added a test for the expired-token path; `npm test` passes." Say plainly what you didn't test.
 4. **Review notes:** only if useful, such as where to start reading, the risky part, or what kind of feedback you want.
 
-Aim for under about 150 words for a typical PR. A large PR may need more, but if the description is getting long, the PR is probably too big and should be split, as described in the next section.
+Aim for under about 150 words for a typical PR. A large PR may need more, but if the description is getting long, the PR is probably too big and should be split, as described in the size check above.
 
 Leave out:
 - File-by-file changelogs and lists of every function touched. Reviewers see the diff.
@@ -70,38 +116,12 @@ Example:
 >
 > Testing: added a test that expires the token mid-request. The full suite passes locally.
 
-## Splitting large work into stacked PRs
-
-Small PRs get faster and more careful reviews and are easier to revert. Aim for one self-contained change of about 50 to 200 changed lines. Treat more than about 400 lines, or more than about 20 files, as a sign to split. Deleted files, generated code and mechanical renames count for little. These are rules of thumb, and the repository's norms win.
-
-When a feature is bigger than that, split it into a stack: a chain of PRs where each one targets the branch of the PR below it, so review of the bottom PR can start while you build the next. Plan the split before writing code, or split a finished branch along the same lines.
-
-Order the stack from the foundation up, and skip layers you don't need:
-1. Refactors and renames that change no behavior.
-2. Dependency bumps or generated code, on their own.
-3. New schemas, data models or interfaces.
-4. Logic, then the API, then the UI, each with its own tests.
-5. Turning the feature on, such as flipping a flag.
-
-Each PR in the stack must:
-- Build and pass tests on its own, so it can merge, or be reverted, without the PRs above it. Keep unfinished behavior behind a flag or unwired until the last PR.
-- Do one thing that its title can say without "and". Tests go in the same PR as the code they test.
-- Put each risky change in its own PR, so it can be reverted alone.
-- Make sense to a reviewer who reads only that PR. Start the description with its place in the stack, such as "Part 2 of 4", and one sentence on the end goal.
-
-Don't stack pieces that don't depend on each other. Open them as separate PRs against the main branch so they can merge in any order. Keep a stack to about five PRs, and merge from the bottom as soon as each PR is approved, because a long-lived stack collects conflicts.
-
-**Mechanics.** Use the stacking tool the repository already uses, such as `gh stack`, Graphite's `gt`, ghstack or spr, and ask before introducing one. With plain git:
-- Create each branch from the one below it, and open each PR with the branch below as its base.
-- After changing a lower branch, check out the top branch and run `git rebase --update-refs <base>` (Git 2.38 or later) to move every branch in the stack at once. Then push each branch with `git push --force-with-lease`. Never force-push a branch someone else is working on.
-- After the bottom PR is squash-merged, the next branch still carries the old commits. Run `git rebase --onto origin/main <merged-branch>` on it, then change its PR's base to main.
-- Make review fixes in the PR they belong to, then rebase the PRs above it.
-
 ## Before you submit
 
 Reread the commit and PR text as a stranger with only the diff, and check that:
-1. The subject or title says what changed, in imperative mood, in under about 50 characters.
-2. The first sentence of the body or description says why.
-3. Nothing from the "Keep it private" list is present, including links and hidden comments.
-4. Nothing restates the diff, the title, or your working process.
-5. If the description is updated after review, it still matches the final change.
+1. The size check passed for this PR, or the description names the exception.
+2. The subject or title says what changed, in imperative mood, in under about 50 characters.
+3. The first sentence of the body or description says why.
+4. Nothing from the "Keep it private" list is present, including links and hidden comments.
+5. Nothing restates the diff, the title, or your working process.
+6. If the description is updated after review, it still matches the final change.
