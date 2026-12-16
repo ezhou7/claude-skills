@@ -16,7 +16,7 @@ Write the smallest, plainest change that solves the task and leaves the codebase
 **Scope.**
 - Solve only the stated problem. Don't add options, configuration, extension points or features nobody asked for.
 - Touch only the files the task needs. Leave out unrelated renames, reformatting and cleanups. If a refactor is needed first, make it a separate change.
-- Split a feature that would make a PR of more than a few hundred lines into a stack of small PRs that each build and pass tests. The `commit-pr` skill covers how to size, order and rebase them.
+- Keep each PR to about 200 changed lines and 5 files, not counting tests. Split bigger work into a stack of small PRs that each build and pass tests. Before opening any PR, run the size check in the `commit-pr` skill.
 - Ask before adding a new architectural layer, because it is expensive to remove later.
 
 **Dependencies.**
