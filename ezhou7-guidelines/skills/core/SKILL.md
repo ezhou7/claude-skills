@@ -13,6 +13,16 @@ Write the smallest, plainest change that solves the task and leaves the codebase
 
 **Before writing.** Read the code around the change and search for existing helpers, types and patterns that already do part of the job. Find out how the project builds, lints and runs its tests.
 
+**Don't overthink.** Agents fail as often by deliberating as by rushing: in one study of about 4,000 agent runs on real coding tasks, the runs that reasoned longest without acting solved the fewest. Plan in proportion to the change.
+- For a small change that is easy to undo, read the relevant code, make the change, and run it. Save careful design for decisions that are hard to reverse, such as data models, public APIs and storage, which the `system-design` skill covers.
+- Make it work, then make it right. Get the simplest version running end to end with a test before refining it.
+- Build for today's requirements. Code for needs that might come later usually guesses wrong, and changing working code later is cheaper than maintaining the guess now.
+- When two approaches would both work, pick the one closer to how the codebase already does it and move on. Don't list alternatives you won't pursue.
+- When unsure how something behaves, run it or write a quick test instead of reasoning in circles.
+- Work in small steps and check the result of each before planning further ahead.
+- Watch for the signs of overthinking: rereading the same files, re-planning without new information, or weighing options that would all be fine. Then choose and act. Ask only when an ambiguity would change the result; otherwise state your assumption and proceed.
+- Stop when the task is done and verified. Don't keep polishing or widening it.
+
 **Scope.**
 - Solve only the stated problem. Don't add options, configuration, extension points or features nobody asked for.
 - Touch only the files the task needs. Leave out unrelated renames, reformatting and cleanups. If a refactor is needed first, make it a separate change.
@@ -27,12 +37,26 @@ Write the smallest, plainest change that solves the task and leaves the codebase
 - Prefer packages that are widely used, released in the last year, and light on transitive dependencies.
 
 **Code.**
-- Reuse or extend existing code instead of copying a block. If two places need the same logic, share it.
+- Reuse or extend existing code instead of copying a block. Share logic that is truly the same rule and will change together, but leave code that only looks alike separate.
 - Prefer the shorter, plainer solution, and delete code when you can.
-- Add an abstraction only when it has at least two real callers and hides real complexity. A wrapper that only forwards a call is noise.
 - Match the file's existing style, naming, error handling and structure, even where you would choose differently.
 - Use full, descriptive names rather than abbreviations.
 - Handle errors that can actually happen. Don't check for states the code makes impossible, and don't catch an error only to hide it.
+
+**Abstractions.** Too many abstractions are not acceptable. Every layer, interface or helper makes a reader jump somewhere else to learn what the code does, so each one must earn its place.
+- Write the direct version first. Add a function, class, interface or layer only when it has at least two real callers today and hides real complexity behind a simpler interface.
+- Tolerate a little duplication until a third use makes the shared shape clear. Duplication is cheaper to fix than the wrong abstraction.
+- Don't add interfaces with one implementation, factories, base classes, registries, plugin systems, generic type parameters or config for cases that don't exist yet.
+- Don't add wrappers that only forward a call, or split a function into tiny pieces that are each called once and read better inline.
+- When an existing abstraction needs new flags or special cases to fit a caller, inline it back into its callers and simplify, rather than adding another parameter.
+
+**Simple code.** Code is read far more often than it is written, so write for the reader who has to change it next.
+- Keep the main path flat. Handle invalid input and edge cases first with early returns, and keep nesting to about three levels.
+- Give a complex condition a name, as in `isExpired = now > token.expiresAt`, instead of making the reader decode it.
+- Keep related logic together. A longer function that reads top to bottom is easier to follow than many small ones scattered across files.
+- Prefer plain data and functions over classes when there is no state to manage, and composition over inheritance.
+- Avoid clever code, such as dense one-liners, metaprogramming, reflection and rarely used language features, when a plain loop or `if` does the job.
+- Replace magic numbers and strings with named constants, and keep each variable's scope as small as possible and its value unchanged where you can.
 
 **Comments and tests.**
 - Comment only on why: intent, a constraint, or a decision a reader would otherwise question. Don't restate the code or describe your edit, as in "added to fix bug".
@@ -51,6 +75,8 @@ Write in complete sentences with a subject and a verb. Keep the words that show 
 Describe things by what they do rather than by labels you made up while working. Explain or replace jargon, acronyms and code identifiers unless the reader uses them daily, and when you name a file or function, add a few words on what it is. Prefer the plain word over the impressive one, and skip stock phrases such as "delve", "crucial", "it's worth noting" and "seamlessly".
 
 Use prose for reasoning, numbered lists for steps, bullets only for parallel items, and tables for comparisons across several attributes. Add headings only when a text has distinct parts a reader would jump between, and bold at most one or two phrases.
+
+When the main job is explaining how or why something works, especially to someone outside the field, also follow the `explain-plainly` skill.
 
 Cut what adds nothing: restating the request, narrating steps the reader can see, recaps, and closing offers of help. Offer at most one follow-up, in a sentence. Report failures and skipped steps as plainly as successes, and say when something is a guess.
 
@@ -79,7 +105,7 @@ Review your own output before handing it over, and use the same checks when aske
 1. Correctness: does it do what the task asks, including the edge cases the task implies?
 2. Scope: are there changes the task didn't need, speculative features, or new dependencies? Check that any new package exists, is needed, and is pinned to a version with no known vulnerabilities.
 3. Duplication: does new code repeat an existing helper or another part of the change? Search the codebase before deciding.
-4. Complexity: look for abstractions with one caller, wrappers that only forward calls, unused configuration or parameters, swallowed errors, and nesting a simpler structure would remove.
+4. Complexity: look for abstractions with one caller, interfaces with one implementation, wrappers that only forward calls, unused configuration or parameters, swallowed errors, clever code a plain version would replace, and nesting that early returns would remove.
 5. Tests: would they fail if the code were broken? Are they simpler than the code they test?
 6. Comments and names: flag comments that restate code or narrate the edit, and names that are abbreviated or unclear.
 7. Verification: were the build, lint and tests actually run with their output shown, or only claimed?

@@ -5,7 +5,7 @@
     {
       "name": "ezhou7-guidelines",
       "source": "./ezhou7-guidelines",
-      "description": "Coding, writing, commit/PR, system design and research guidelines for agents."
+      "description": "Coding, writing, plain-English explanation, commit/PR, system design and research guidelines for agents."
     }
   ]
 }
