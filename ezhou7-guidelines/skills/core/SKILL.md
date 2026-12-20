@@ -83,7 +83,6 @@ Cut what adds nothing: restating the request, narrating steps the reader can see
 **Formats.**
 - **Work summary:** what changed, how it was verified (commands and results), and anything the reader must do or decide.
 - **Commit message:** an imperative subject of about 50 characters with no trailing period, a blank line, then a body wrapped at 72 characters explaining what changed and why. Omit the body for trivial changes.
-- **PR description:** the problem, the approach, how it was tested, and what a reviewer should look at closely. No file-by-file changelog.
 
 **Example.**
 
@@ -96,6 +95,14 @@ After:
 > The login bug is fixed, and the pull request is ready for review. Users were being logged out because the app kept an expired session in its cache, so the fix clears that cache whenever a login is refreshed. I chose this over rewriting the session code, which we can revisit later. All tests pass except one end-to-end test that was already failing.
 
 The second version is longer, but a reader who missed the session can act on it.
+
+**PR descriptions.** A reviewer reads the description before the diff, so it decides how they read the change. Agent-written descriptions run far longer than human ones, and when developers edit them, deleting text is the most common fix. Aim for under about 150 words, and follow the `commit-pr` skill for privacy rules and stacked PRs.
+- **Title:** an imperative sentence that says what the change does, such as "Delete the unused billing RPC". "Fix bug" or "Phase 1" tells a reader of the history nothing.
+- **Why:** open with the problem or goal in one or two sentences, and link the issue. Add enough context that the PR makes sense if the link stops working.
+- **What:** explain the approach in a few sentences, including any decision a reviewer would otherwise question and any known limitation. Explain the idea, not each file; the diff already lists the files.
+- **Testing:** say what you ran and what it showed, and what you didn't test. For a visible UI change, add before and after screenshots.
+- **Review request:** say what feedback you want or where the risk is, such as "Mainly want eyes on the retry logic in the queue worker." PRs that state this are merged more often.
+- **Match the diff.** Every claim must describe code that is in the PR. Descriptions that mention changes the diff doesn't contain, or understate its scope, are far more likely to be rejected. Reread the description against the final diff before opening the PR and again after each round of review changes.
 
 ## 3. Reviewing
 
@@ -116,6 +123,7 @@ Review your own output before handing it over, and use the same checks when aske
 3. Every claim is backed by something checked, and guesses are marked as guesses.
 4. Nothing is there only to pad: no restated request, recap, or closing offer.
 5. Lists, headings and bold are used only where the content calls for them.
+6. A PR description claims nothing the diff doesn't contain and still matches the final change.
 
 If a sentence would make the reader ask what it means, rewrite it.
 

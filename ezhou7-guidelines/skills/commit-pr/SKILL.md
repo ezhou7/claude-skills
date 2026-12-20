@@ -97,7 +97,7 @@ The description answers four questions, in this order, and skips any that don't 
 1. **Why:** the problem or goal, in one or two sentences, with a link to the issue.
 2. **What:** the approach in a few sentences, including any decision a reviewer would otherwise question and any known limitation.
 3. **Testing:** what you ran and what it showed, such as "Added a test for the expired-token path; `npm test` passes." Say plainly what you didn't test.
-4. **Review notes:** only if useful, such as where to start reading, the risky part, or what kind of feedback you want.
+4. **Review request:** say what feedback you want or where the risk is, such as "Mainly want eyes on the retry logic." Add where to start reading if the diff is large. PRs that state the feedback they want are merged more often.
 
 Aim for under about 150 words for a typical PR. A large PR may need more, but if the description is getting long, the PR is probably too big and should be split, as described in the size check above.
 
@@ -124,4 +124,4 @@ Reread the commit and PR text as a stranger with only the diff, and check that:
 3. The first sentence of the body or description says why.
 4. Nothing from the "Keep it private" list is present, including links and hidden comments.
 5. Nothing restates the diff, the title, or your working process.
-6. If the description is updated after review, it still matches the final change.
+6. Every claim in the description describes code that is in the diff, and it still matches the final change after review.
